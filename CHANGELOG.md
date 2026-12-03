@@ -11,6 +11,12 @@ below).
 
 ### Fixed
 
+- **Boundaries with the same name are drawn as one.** `Boundary` registered
+  itself unless `self.name` was in `TM._boundaries`, a list of `Boundary`
+  objects, so the check never matched. Creating two boundaries with the same
+  name produced two clusters with the same label in the DFD. They are now
+  registered once, and elements of either boundary are drawn in that cluster.
+
 - **Data on response flows now gets its encryption-at-rest flags from the
   model.** `TM.check()` fills in `Data.isSourceEncryptedAtRest` and
   `Data.isDestEncryptedAtRest` from the source's and sink's

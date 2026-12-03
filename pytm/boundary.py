@@ -22,10 +22,16 @@ class Boundary(Element):
         try:
             from .tm import TM
 
-            if self.name not in TM._boundaries:
+            if all(b.name != self.name for b in TM._boundaries):
                 TM._boundaries.append(self)
         except ImportError:
             pass
+
+    def _is_same_boundary(self, other) -> bool:
+        """Boundaries with the same name are treated as one boundary."""
+        return other is self or (
+            isinstance(other, Boundary) and other.name == self.name
+        )
 
     def _dfd_template(self) -> str:
         """Template for DFD representation."""
@@ -54,7 +60,7 @@ class Boundary(Element):
             from .tm import TM
 
             for e in TM._elements:
-                if e.inBoundary != self or e.is_drawn:
+                if not self._is_same_boundary(e.inBoundary) or e.is_drawn:
                     continue
                 # The content to draw can include Boundary objects
                 edges.append(e.dfd(**kwargs))

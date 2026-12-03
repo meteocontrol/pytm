@@ -497,7 +497,7 @@ def _apply_defaults(flows, data):
 def _get_elements_and_boundaries(flows):
     """Get elements and boundaries used in flows."""
     elements = set()
-    boundaries = set()
+    boundaries = {}
 
     for flow in flows:
         elements.add(flow)
@@ -507,20 +507,20 @@ def _get_elements_and_boundaries(flows):
         source_boundary = getattr(flow.source, "inBoundary", None)
         if source_boundary is not None:
             elements.add(source_boundary)
-            boundaries.add(source_boundary)
+            boundaries.setdefault(source_boundary.name, source_boundary)
             for parent in getattr(source_boundary, "parents", lambda: [])():
                 elements.add(parent)
-                boundaries.add(parent)
+                boundaries.setdefault(parent.name, parent)
 
         sink_boundary = getattr(flow.sink, "inBoundary", None)
         if sink_boundary is not None:
             elements.add(sink_boundary)
-            boundaries.add(sink_boundary)
+            boundaries.setdefault(sink_boundary.name, sink_boundary)
             for parent in getattr(sink_boundary, "parents", lambda: [])():
                 elements.add(parent)
-                boundaries.add(parent)
+                boundaries.setdefault(parent.name, parent)
 
-    return list(elements), list(boundaries)
+    return list(elements), list(boundaries.values())
 
 
 @singledispatch
